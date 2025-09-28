@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="store-title">Apkmodz App Store</title>
+    <style>
+        :root {
+            --primary-color: #007bff;
+            --secondary-color: #6c757d;
+            --light-bg: #f8f9fa;
+            --dark-text: #343a40;
+            --border-color: #dee2e6;
+            --card-bg: #ffffff;
+            --shadow-light: rgba(0, 0, 0, 0.05);
+            --header-height: 60px;
+            --star-color: #ffc107;
+            --star-empty-color: #e0e0e0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+        }
+
+        body {
+            background-color: var(--light-bg);
+            color: var(--dark-text);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 960px;
+            margin: 0 auto; /* Remove top/bottom margin for mobile-first */
+            padding: 0 15px;
+        }
+
+        header {
+            background-color: var(--card-bg);
+            padding: 10px 15px;
+            box-shadow: 0 2px 4px var(--shadow-light);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            height: var(--header-height);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+        }
+
+        #store-logo {
+            height: 40px;
+            width: auto;
+            margin-right: 10px;
+            border-radius: 8px;
+            object-fit: contain;
+        }
+
+        #store-name {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: var(--dark-text);
+            white-space: nowrap; /* Prevent wrapping on small screens */
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        #donate-button {
+            background-color: var(--success-color);
+            color: white;
+            padding: 8px 12px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: background-color 0.3s ease;
+            white-space: nowrap;
+        }
+
+        #donate-button:hover {
+            background-color: #218838;
+        }
+
+        .main-content {
+            padding-top: 20px;
+        }
+
+        /* Search and Filter */
+        .controls {
+            display: flex;
+            flex-direction: column; /* Stack on mobile */
+            gap: 10px;
+            margin-bottom: 20px;
+            padding: 0 15px; /* Add padding to align with container */
+        }
+
+        #search-bar {
+            flex-grow: 1;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            font-size: 1em;
+            background-color: var(--card-bg);
+            color: var(--dark-text);
+        }
+
+        #category-filter {
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            background-color: var(--card-bg);
+            color: var(--dark-text);
+            font-size: 1em;
+        }
+
+        /* App List */
+        #app-list-view {
+            list-style: none;
+            padding: 0;
+            display: grid;
+            gap: 15px;
+        }
+
+        .app-card {
+            display: flex;
+            align-items: center;
+            background-color: var(--card-bg);
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px var(--shadow-light);
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .app-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 8px var(--shadow-light);
+        }
+
+        .app-card-logo {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            margin-right: 15px;
+            flex-shrink: 0;
+            object-fit: cover;
+            border: 1px solid var(--border-color);
+        }
+
+        .app-card-info {
+            flex-grow: 1;
+            overflow: hidden; /* For text ellipsis */
+        }
+
+        .app-card-info h3 {
+            font-size: 1.1em;
+            margin: 0;
+            font-weight: bold;
+            color: var(--dark-text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .app-card-info p {
+            font-size: 0.9em;
+            color: var(--secondary-color);
+            margin: 2px 0 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .app-card-download {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 8px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: background-color 0.3s ease;
+            flex-shrink: 0;
+            margin-left: 10px; /* Space between info and button */
+        }
+
+        .app-card-download:hover {
+            background-color: #0056b3;
+        }
+
+        /* App Details Page */
+        #app-details-page {
+            display: none; /* Hidden by default */
+            padding: 20px 15px;
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            box-shadow: 0 2px 5px var(--shadow-light);
+            margin-top: 20px;
+        }
+
+        .app-details-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .app-details-logo {
+            width: 80px;
+            height: 80px;
+            border-radius: 15px;
+            margin-right: 20px;
+            object-fit: cover;
+            border: 1px solid var(--border-color);
+        }
+
+        .app-details-info h2 {
+            font-size: 1.8em;
+            margin: 0;
+            color: var(--dark-text);
+        }
+
+        .app-details-info p {
+            font-size: 1.1em;
+            color: var(--secondary-color);
+            margin: 5px 0 0;
+        }
+
+        .app-details-section {
+            margin-bottom: 20px;
+        }
+
+        .app-details-section h3 {
+            font-size: 1.3em;
+            margin-bottom: 10px;
+            color: var(--primary-color);
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 5px;
+        }
+
+        .app-details-description,
+        .app-details-permissions {
+            font-size: 1em;
+            color: var(--dark-text);
+            white-space: pre-wrap; /* Preserve line breaks in description/permissions */
+        }
+
+        .app-details-screenshots {
+            display: flex;
+            overflow-x: auto;
+            gap: 10px;
+            padding-bottom: 10px; /* Space for scrollbar */
+        }
+
+        .app-details-screenshots img {
+            width: 200px; /* Fixed width for scrollable images */
+            height: 350px; /* Adjust height as needed, maintain aspect ratio */
+            object-fit: cover;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            flex-shrink: 0; /* Prevent images from shrinking */
+        }
+
+        .app-details-rating {
+            margin-bottom: 20px;
+        }
+
+        .stars {
+            display: inline-flex; /* Use inline-flex to keep stars on one line */
+            gap: 5px;
+            font-size: 1.5em; /* Adjust star size */
+            cursor: pointer;
+        }
+
+        .star {
+            color: var(--star-empty-color);
+            transition: color 0.2s ease;
+        }
+
+        .star.filled {
+            color: var(--star-color);
+        }
+
+        #average-rating {
+            margin-left: 10px;
+            font-size: 1.2em;
+            font-weight: bold;
+            color: var(--dark-text);
+        }
+
+        .app-details-download-btn {
+            display: block;
+            width: 100%;
+            background-color: var(--primary-color);
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            text-align: center;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .app-details-download-btn:hover {
+            background-color: #0056b3;
+        }
+
+        #back-to-list {
+            background-color: var(--secondary-color);
+            margin-bottom: 20px;
+            padding: 10px 15px;
+            border-radius: 5px;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 1em;
+            display: inline-block; /* Make it block level to take up full width on small screens */
+            width: auto; /* Adjust to content */
+        }
+
+        #back-to-list:hover {
+            background-color: #5a6268;
+        }
+
+        /* Message */
+        .message {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 5px;
+            font-weight: bold;
+            text-align: center;
+            display: none;
+        }
+
+        .message.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border-color: #f5c6cb;
+        }
+
+        /* Responsive adjustments */
+        @media (min-width: 600px) {
+            .container {
+                margin: 20px auto;
+            }
+            .controls {
+                flex-direction: row; /* Row on larger screens */
+            }
+            #category-filter {
+                max-width: 150px; /* Limit width of filter */
+            }
+            #app-list-view {
+                grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            }
+            #app-details-page {
+                margin-top: 0; /* Remove top margin when container has it */
+            }
+            #back-to-list {
+                 width: auto; /* Revert width to auto on larger screens */
+                 margin-left: 15px; /* Adjust margin */
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-left">
+            <img id="store-logo" src="" alt="Store Logo" style="display:none;">
+            <span id="store-name">Apkmodz App Store</span>
+        </div>
+        <button id="donate-button" style="display:none;">Donate</button>
+    </header>
+
+    <div class="container">
+        <!-- Main App List View -->
+        <div id="app-list-container">
+            <div class="controls">
+                <input type="text" id="search-bar" placeholder="Search apps by title...">
+                <select id="category-filter">
+                    <option value="All">All Categories</option>
+                    <option value="App">Apps</option>
+                    <option value="Game">Games</option>
+                </select>
+            </div>
+
+            <div id="app-loading-message" class="message" style="display:block;">Loading apps...</div>
+            <div id="app-list-error" class="message error"></div>
+
+            <ul id="app-list-view">
+                <!-- App cards will be dynamically loaded here -->
+            </ul>
+        </div>
+
+        <!-- App Details Page -->
+        <div id="app-details-page">
+            <button id="back-to-list">← Back to List</button>
+
+            <div class="app-details-header">
+                <img id="details-app-logo" src="" alt="App Logo" class="app-details-logo">
+                <div class="app-details-info">
+                    <h2 id="details-app-title"></h2>
+                    <p id="details-app-subtitle"></p>
+                </div>
+            </div>
+
+            <div class="app-details-section">
+                <h3>Description</h3>
+                <p id="details-app-description" class="app-details-description"></p>
+            </div>
+
+            <div class="app-details-section">
+                <h3>Permissions</h3>
+                <p id="details-app-permissions" class="app-details-permissions"></p>
+            </div>
+
+            <div class="app-details-section">
+                <h3>Screenshots</h3>
+                <div id="details-app-screenshots" class="app-details-screenshots">
+                    <!-- Screenshots will be loaded here -->
+                </div>
+            </div>
+
+            <div class="app-details-section app-details-rating">
+                <h3>Rate this app:</h3>
+                <div class="stars" id="rating-stars">
+                    <span class="star" data-value="1">&#9733;</span>
+                    <span class="star" data-value="2">&#9733;</span>
+                    <span class="star" data-value="3">&#9733;</span>
+                    <span class="star" data-value="4">&#9733;</span>
+                    <span class="star" data-value="5">&#9733;</span>
+                </div>
+                <span id="average-rating"></span>
+                <div id="rating-message" class="message" style="display:none;"></div>
+            </div>
+
+            <a id="details-app-download-link" href="#" target="_blank" class="app-details-download-btn">Download</a>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script>
+        // Your Firebase configuration
+        // !!! IMPORTANT: Replace with your actual Firebase project configuration !!!
+        const firebaseConfig = {
+  apiKey: "AIzaSyD1VqIW4Akmsj7DXFPxYeuWm1BXU4V42bo",
+  authDomain: "modz-e651c.firebaseapp.com",
+  databaseURL: "https://modz-e651c-default-rtdb.firebaseio.com",
+  projectId: "modz-e651c",
+  storageBucket: "modz-e651c.firebasestorage.app",
+  messagingSenderId: "868859570213",
+  appId: "1:868859570213:web:7524480c93d5374627f7cc"
+};
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+
+        // DOM Elements
+        const storeTitle = document.getElementById('store-title');
+        const storeNameDisplay = document.getElementById('store-name');
+        const storeLogoDisplay = document.getElementById('store-logo');
+        const donateButton = document.getElementById('donate-button');
+        const searchBar = document.getElementById('search-bar');
+        const categoryFilter = document.getElementById('category-filter');
+        const appListContainer = document.getElementById('app-list-container');
+        const appListView = document.getElementById('app-list-view');
+        const appLoadingMessage = document.getElementById('app-loading-message');
+        const appListError = document.getElementById('app-list-error');
+
+        const appDetailsPage = document.getElementById('app-details-page');
+        const backToListButton = document.getElementById('back-to-list');
+        const detailsAppLogo = document.getElementById('details-app-logo');
+        const detailsAppTitle = document.getElementById('details-app-title');
+        const detailsAppSubtitle = document.getElementById('details-app-subtitle');
+        const detailsAppDescription = document.getElementById('details-app-description');
+        const detailsAppPermissions = document.getElementById('details-app-permissions');
+        const detailsAppScreenshots = document.getElementById('details-app-screenshots');
+        const ratingStars = document.getElementById('rating-stars');
+        const averageRatingDisplay = document.getElementById('average-rating');
+        const ratingMessage = document.getElementById('rating-message');
+        const detailsAppDownloadLink = document.getElementById('details-app-download-link');
+
+        let allApps = {}; // Store all fetched apps
+        let currentUpiId = '';
+
+        // --- Utility Functions ---
+        function showMessage(element, msg, type) {
+            element.textContent = msg;
+            element.className = `message ${type}`;
+            element.style.display = 'block';
+            setTimeout(() => {
+                element.style.display = 'none';
+            }, 5000);
+        }
+
+        // --- Header and Donate Button ---
+        async function loadStoreSettings() {
+            const settingsRef = database.ref('settings');
+            settingsRef.on('value', (snapshot) => {
+                const settings = snapshot.val();
+                if (settings) {
+                    storeTitle.textContent = settings.store_name || "Apkmodz App Store";
+                    storeNameDisplay.textContent = settings.store_name || "Apkmodz App Store";
+                    if (settings.store_logo_url) {
+                        storeLogoDisplay.src = settings.store_logo_url;
+                        storeLogoDisplay.style.display = 'block';
+                    } else {
+                        storeLogoDisplay.style.display = 'none';
+                    }
+
+                    if (settings.upi_id) {
+                        currentUpiId = settings.upi_id;
+                        donateButton.style.display = 'block';
+                    } else {
+                        donateButton.style.display = 'none';
+                    }
+                }
+            }, (error) => {
+                console.error("Error loading store settings:", error);
+            });
+        }
+
+        donateButton.addEventListener('click', () => {
+            if (currentUpiId) {
+                // UPI deep link format: upi://pay?pa=YOUR_UPI_ID&pn=YOUR_NAME&mc=0000&tid=YOUR_TXN_ID&tr=YOUR_TXN_REF&am=10&cu=INR&url=YOUR_URL
+                // For a simple donation, we just need the 'pa' (Payee Address)
+                const upiLink = `upi://pay?pa=${currentUpiId}&pn=ApkmodzDonation&tn=Donation%20for%20Apkmodz%20App%20Store`;
+                window.location.href = upiLink;
+            } else {
+                alert('UPI ID not configured by admin.');
+            }
+        });
+
+        // --- App List and Filtering ---
+        function renderAppList(appsToRender) {
+            appListView.innerHTML = ''; // Clear previous list
+            if (appsToRender.length === 0) {
+                appListView.innerHTML = '<p style="text-align: center; width: 100%;">No apps found matching your criteria.</p>';
+                return;
+            }
+
+            appsToRender.forEach(app => {
+                const li = document.createElement('li');
+                li.className = 'app-card';
+                li.dataset.appId = app.id;
+                li.innerHTML = `
+                    <img src="${app.logo}" alt="${app.title} Logo" class="app-card-logo">
+                    <div class="app-card-info">
+                        <h3>${app.title}</h3>
+                        <p>${app.subtitle}</p>
+                    </div>
+                    <button class="app-card-download" onclick="event.stopPropagation(); window.open('${app.downloadLink}', '_blank');">Download</button>
+                `;
+                li.addEventListener('click', () => showAppDetails(app.id));
+                appListView.appendChild(li);
+            });
+        }
+
+        function filterAndSearchApps() {
+            appLoadingMessage.style.display = 'none';
+            appListError.style.display = 'none';
+
+            let filteredApps = Object.values(allApps);
+
+            const searchTerm = searchBar.value.toLowerCase();
+            const category = categoryFilter.value;
+
+            if (searchTerm) {
+                filteredApps = filteredApps.filter(app =>
+                    app.title.toLowerCase().includes(searchTerm)
+                );
+            }
+
+            if (category !== 'All') {
+                filteredApps = filteredApps.filter(app => app.category === category);
+            }
+
+            // Sort apps by submission time (newest first)
+            filteredApps.sort((a, b) => (b.submittedAt || 0) - (a.submittedAt || 0));
+
+            renderAppList(filteredApps);
+        }
+
+        async function loadApps() {
+            appLoadingMessage.style.display = 'block';
+            appListError.style.display = 'none';
+
+            const appsRef = database.ref('apps');
+            appsRef.on('value', (snapshot) => {
+                const appsData = snapshot.val();
+                allApps = {};
+                if (appsData) {
+                    Object.keys(appsData).forEach(key => {
+                        allApps[key] = { id: key, ...appsData[key] };
+                    });
+                }
+                filterAndSearchApps(); // Render initial list after loading
+                appLoadingMessage.style.display = 'none';
+            }, (error) => {
+                console.error("Error loading apps:", error);
+                showMessage(appListError, `Failed to load apps: ${error.message}`, 'error');
+                appLoadingMessage.style.display = 'none';
+            });
+        }
+
+        searchBar.addEventListener('input', filterAndSearchApps);
+        categoryFilter.addEventListener('change', filterAndSearchApps);
+
+        // --- App Details Page ---
+        async function showAppDetails(appId) {
+            const app = allApps[appId];
+            if (!app) {
+                showMessage(appListError, 'App not found!', 'error');
+                return;
+            }
+
+            // Populate details
+            detailsAppLogo.src = app.logo;
+            detailsAppTitle.textContent = app.title;
+            detailsAppSubtitle.textContent = app.subtitle;
+            detailsAppDescription.textContent = app.description;
+            detailsAppPermissions.textContent = app.permissions;
+            detailsAppDownloadLink.href = app.downloadLink;
+
+            // Screenshots
+            detailsAppScreenshots.innerHTML = '';
+            if (app.screenshots) {
+                app.screenshots.split(',').map(url => url.trim()).filter(url => url).forEach(url => {
+                    const img = document.createElement('img');
+                    img.src = url;
+                    img.alt = `${app.title} Screenshot`;
+                    detailsAppScreenshots.appendChild(img);
+                });
+            } else {
+                detailsAppScreenshots.innerHTML = '<p>No screenshots available.</p>';
+            }
+
+            // Rating System
+            await loadAverageRating(appId);
+            setupRatingInteraction(appId);
+
+            // Show details, hide list
+            appListContainer.style.display = 'none';
+            appDetailsPage.style.display = 'block';
+        }
+
+        backToListButton.addEventListener('click', () => {
+            appDetailsPage.style.display = 'none';
+            appListContainer.style.display = 'block';
+            ratingMessage.style.display = 'none'; // Clear rating message
+        });
+
+        // --- Rating System ---
+        function setupRatingInteraction(appId) {
+            ratingStars.innerHTML = ''; // Clear previous stars
+            for (let i = 1; i <= 5; i++) {
+                const star = document.createElement('span');
+                star.className = 'star';
+                star.dataset.value = i;
+                star.innerHTML = '&#9733;'; // Unicode star character
+                star.addEventListener('click', () => submitRating(appId, i));
+                ratingStars.appendChild(star);
+            }
+        }
+
+        async function loadAverageRating(appId) {
+            const ratingsRef = database.ref(`app_ratings/${appId}`);
+            ratingsRef.on('value', (snapshot) => {
+                const ratings = snapshot.val();
+                let totalRating = 0;
+                let count = 0;
+                if (ratings) {
+                    Object.values(ratings).forEach(rating => {
+                        totalRating += rating;
+                        count++;
+                    });
+                }
+
+                const average = count > 0 ? (totalRating / count).toFixed(1) : 'N/A';
+                averageRatingDisplay.textContent = count > 0 ? `(${average} / 5, ${count} ratings)` : '(No ratings yet)';
+
+                // Visually update stars based on average
+                const roundedAvg = Math.round(parseFloat(average));
+                document.querySelectorAll('#rating-stars .star').forEach(star => {
+                    if (parseInt(star.dataset.value) <= roundedAvg) {
+                        star.classList.add('filled');
+                    } else {
+                        star.classList.remove('filled');
+                    }
+                });
+            }, (error) => {
+                console.error("Error loading ratings:", error);
+            });
+        }
+
+        async function submitRating(appId, rating) {
+            // In a real production system, you'd likely want to associate this with a user ID
+            // to prevent multiple ratings from the same user, or use a security rule in Firebase.
+            // For this single-file demo, we'll allow multiple submissions (which will overwrite)
+            // or consider a simple timestamp-based unique ID.
+            
+            const ratingKey = `user_temp_id_${Date.now()}`; // Simplified unique key for demo
+            
+            try {
+                await database.ref(`app_ratings/${appId}/${ratingKey}`).set(rating);
+                showMessage(ratingMessage, `Thanks for rating ${rating} stars!`, 'success');
+                // loadAverageRating will automatically update due to .on('value') listener
+            } catch (error) {
+                showMessage(ratingMessage, `Error submitting rating: ${error.message}`, 'error');
+            }
+        }
+
+
+        // --- Initial Load ---
+        document.addEventListener('DOMContentLoaded', () => {
+            loadStoreSettings();
+            loadApps();
+        });
+    </script>
+</body>
+</html>
